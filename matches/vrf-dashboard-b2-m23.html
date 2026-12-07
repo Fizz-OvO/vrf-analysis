@@ -183,7 +183,7 @@
     <div class="grid cols2">
       <div class="card">
         <h2 class="sec">着弾分布（人体シルエット）</h2>
-        <svg id="silhouette" viewBox="0 0 150 205" style="width:100%;height:auto;display:block" role="img" aria-label="着弾分布図"></svg>
+        <svg id="silhouette" viewBox="-7 -3 164 210" style="width:100%;height:auto;display:block" role="img" aria-label="着弾分布図"></svg>
         <div class="legend">
           <span class="toggle" data-layer="head"><span class="dot" style="background:#b7aef7"></span>Head Hit</span>
           <span class="toggle" data-layer="body"><span class="dot" style="background:#3ecf6e"></span>Body Hit</span>
@@ -11316,9 +11316,17 @@ function renderImpacts(p){
   s += `<line x1="75" y1="4" x2="75" y2="200" stroke="${LINE}" stroke-dasharray="3 3"/>`;
   s += `<line x1="4" y1="${Y(156)}" x2="146" y2="${Y(156)}" stroke="${LINE}" stroke-dasharray="3 3"/>`;
   [0, 88, 120, 156, 200].forEach(hv => { s += `<text x="2" y="${Y(hv) + 3}" fill="${MUTED}" font-size="6.5">${hv}</text>`; });
-  [-75, -50, -25, 0, 25, 50, 75].forEach(xv => { s += `<text x="${X(xv)}" y="204" fill="${MUTED}" font-size="6.5" text-anchor="middle">${xv > 0 ? "+" + xv : xv}</text>`; });
-  s += `<ellipse cx="75" cy="${Y(161)}" rx="12" ry="15" fill="rgba(139,127,240,.07)" stroke="${ACCENT}" stroke-width="1.2"/>`;
-  s += `<path d="M63,${Y(148)} L87,${Y(148)} L91,${Y(100)} L84,${Y(100)} L82,${Y(4)} L71,${Y(4)} L69,${Y(88)} L66,${Y(4)} L56,${Y(4)} L59,${Y(100)} Z" fill="rgba(139,127,240,.07)" stroke="${ACCENT}" stroke-width="1.2"/>`;
+  [-75, -50, -25, 0, 25, 50, 75].forEach(xv => { const anch = xv === -75 ? "start" : xv === 75 ? "end" : "middle"; s += `<text x="${X(xv)}" y="204" fill="${MUTED}" font-size="6.5" text-anchor="${anch}">${xv > 0 ? "+" + xv : xv}</text>`; });
+  const fig = `fill="rgba(139,127,240,.07)" stroke="${ACCENT}" stroke-width="1.2"`;
+  s += `<ellipse cx="75" cy="${Y(163)}" rx="11.5" ry="13" ${fig}/>`;
+  s += `<rect x="70.5" y="${Y(151)}" width="9" height="8" ${fig}/>`;
+  s += `<path d="M56,${Y(143)} L94,${Y(143)} L87,${Y(95)} L63,${Y(95)} Z" ${fig}/>`;
+  s += `<line x1="58" y1="${Y(140)}" x2="50" y2="${Y(99)}" stroke="${ACCENT}" stroke-width="5" stroke-linecap="round" opacity="0.5"/>`;
+  s += `<line x1="92" y1="${Y(140)}" x2="100" y2="${Y(99)}" stroke="${ACCENT}" stroke-width="5" stroke-linecap="round" opacity="0.5"/>`;
+  s += `<rect x="63.5" y="${Y(94)}" width="9.5" height="92" ${fig}/>`;
+  s += `<rect x="77" y="${Y(94)}" width="9.5" height="92" ${fig}/>`;
+  s += `<line x1="61" y1="${Y(1.5)}" x2="73.5" y2="${Y(1.5)}" stroke="${ACCENT}" stroke-width="2.6" stroke-linecap="round"/>`;
+  s += `<line x1="76.5" y1="${Y(1.5)}" x2="89" y2="${Y(1.5)}" stroke="${ACCENT}" stroke-width="2.6" stroke-linecap="round"/>`;
   const colors = { head: "#b7aef7", body: GREEN, leg: CYAN };
   pts.forEach(pt => {
     if (pt.type === "miss"){
@@ -11332,18 +11340,19 @@ function renderImpacts(p){
   const hx = p.hitBias.x, hy = 156 + p.hitBias.y;
   const ax = p.allBias.x, ay = 156 + p.allBias.y;
   const fmt = (x, y) => `(${x >= 0 ? "+" : ""}${x.toFixed(1)}, ${y.toFixed(0)}cm)`;
-  if (layerVis.allBias){
+  if (layerVis.allBias)
     s += `<circle cx="${X(ax)}" cy="${Y(ay)}" r="6.4" fill="none" stroke="#ffffff" stroke-width="1.6"/>`;
-    s += `<text x="${X(ax) + 9}" y="${Y(ay) + 10}" fill="#ffffff" font-size="8" font-weight="bold">総合重心 ${fmt(ax, ay)}</text>`;
-  }
-  if (layerVis.hitBias){
+  if (layerVis.hitBias)
     s += `<circle cx="${X(hx)}" cy="${Y(hy)}" r="4.4" fill="${GREEN}" stroke="#0e0c1a" stroke-width="1.2"/>`;
-    s += `<text x="${X(hx) + 8}" y="${Y(hy) - 5}" fill="${GREEN}" font-size="8" font-weight="bold">ヒット重心 ${fmt(hx, hy)}</text>`;
-  }
-  if (layerVis.missBias){
+  if (layerVis.missBias)
     s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="4.4" fill="${YELLOW}" stroke="#0e0c1a" stroke-width="1.2"/>`;
-    s += `<text x="${X(mx) + 8}" y="${Y(my) + 3}" fill="${YELLOW}" font-size="8" font-weight="bold">ミス重心 ${fmt(mx, my)}</text>`;
-  }
+  let ly = 13;
+  [["ミス重心", YELLOW, mx, my, layerVis.missBias], ["ヒット重心", GREEN, hx, hy, layerVis.hitBias], ["総合重心", "#ffffff", ax, ay, layerVis.allBias]].forEach(([name, col, vx, vy, vis]) => {
+    if (!vis) return;
+    s += `<circle cx="-1" cy="${ly - 2.6}" r="2.6" fill="${col}"/>`;
+    s += `<text x="5" y="${ly}" fill="${col}" font-size="7.6" font-weight="bold">${name} ${fmt(vx, vy)}</text>`;
+    ly += 10;
+  });
   svg.innerHTML = s;
   const headN = allPts.filter(pt => pt.type === "head").length;
   const dirX = mx > 5 ? "右" : mx < -5 ? "左" : "左右はほぼ中心";
