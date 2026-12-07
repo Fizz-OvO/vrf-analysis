@@ -72,7 +72,7 @@
 <main class="app">
   <header class="top">
     <h1>VRF メカニクス診断<span class="sub">Valorant リプレイ解析</span></h1>
-    <span class="sample-badge">Summit (batch2 m18)</span>
+    <span class="sample-badge">実データ表示中 — Corrode / パッチ13.10 / 13-9 勝利</span>
   </header>
 
   <div class="playerbar">
@@ -187,6 +187,8 @@
           <span><span class="dot" style="background:#67e8f9"></span>Leg Hit</span>
           <span><span class="dot" style="background:#fb5e5e"></span>Miss</span>
           <span><span class="dot" style="background:#facc15"></span>ミス重心</span>
+          <span><span class="dot" style="background:#3ecf6e"></span>ヒット重心</span>
+          <span><span class="dot" style="background:#ffffff"></span>総合重心</span>
         </div>
       </div>
       <div class="card">
@@ -320,6 +322,14 @@ const PLAYERS = [
   "missBias": {
    "x": -12.1,
    "y": 2.4
+  },
+  "hitBias": {
+   "x": 0.6,
+   "y": -16.3
+  },
+  "allBias": {
+   "x": -6.6,
+   "y": -5.8
   },
   "engagements": [
    {
@@ -1838,6 +1848,14 @@ const PLAYERS = [
    "x": -15.6,
    "y": -27.2
   },
+  "hitBias": {
+   "x": 4.2,
+   "y": -34.8
+  },
+  "allBias": {
+   "x": -10.4,
+   "y": -29.2
+  },
   "engagements": [
    {
     "r": 1,
@@ -2924,6 +2942,14 @@ const PLAYERS = [
   "missBias": {
    "x": 5.6,
    "y": 1.5
+  },
+  "hitBias": {
+   "x": -1.8,
+   "y": -19.5
+  },
+  "allBias": {
+   "x": 3.9,
+   "y": -3.3
   },
   "engagements": [
    {
@@ -4072,6 +4098,14 @@ const PLAYERS = [
    "x": 0.9,
    "y": 7.4
   },
+  "hitBias": {
+   "x": 2.3,
+   "y": -20.9
+  },
+  "allBias": {
+   "x": 1.3,
+   "y": 0.5
+  },
   "engagements": [
    {
     "r": 1,
@@ -5214,6 +5248,14 @@ const PLAYERS = [
    "x": 0.6,
    "y": 0.2
   },
+  "hitBias": {
+   "x": -2.6,
+   "y": -14.8
+  },
+  "allBias": {
+   "x": -0.4,
+   "y": -4.6
+  },
   "engagements": [
    {
     "r": 1,
@@ -6305,6 +6347,14 @@ const PLAYERS = [
   "missBias": {
    "x": -10.3,
    "y": -28.6
+  },
+  "hitBias": {
+   "x": 1.9,
+   "y": -27.2
+  },
+  "allBias": {
+   "x": -8.0,
+   "y": -28.4
   },
   "engagements": [
    {
@@ -7613,6 +7663,14 @@ const PLAYERS = [
    "x": 28.7,
    "y": -4.2
   },
+  "hitBias": {
+   "x": -1.5,
+   "y": -24.4
+  },
+  "allBias": {
+   "x": 19.8,
+   "y": -10.1
+  },
   "engagements": [
    {
     "r": 1,
@@ -8379,6 +8437,14 @@ const PLAYERS = [
   "missBias": {
    "x": -23.0,
    "y": -37.8
+  },
+  "hitBias": {
+   "x": -0.4,
+   "y": -14.2
+  },
+  "allBias": {
+   "x": -13.3,
+   "y": -27.7
   },
   "engagements": [
    {
@@ -9391,6 +9457,14 @@ const PLAYERS = [
   "missBias": {
    "x": -1.0,
    "y": -10.8
+  },
+  "hitBias": {
+   "x": 1.4,
+   "y": -17.2
+  },
+  "allBias": {
+   "x": -0.4,
+   "y": -12.2
   },
   "engagements": [
    {
@@ -10728,6 +10802,14 @@ const PLAYERS = [
   "missBias": {
    "x": 19.5,
    "y": -18.3
+  },
+  "hitBias": {
+   "x": 5.3,
+   "y": -21.9
+  },
+  "allBias": {
+   "x": 17.3,
+   "y": -18.9
   },
   "engagements": [
    {
@@ -12159,17 +12241,23 @@ function renderImpacts(p){
       s += `<circle cx="${X(pt.x)}" cy="${Y(pt.y)}" r="2.6" fill="${colors[pt.type]}" fill-opacity="0.85"/>`;
     }
   });
-  const misses = pts.filter(pt => pt.type === "miss");
-  const mx = misses.reduce((a, pt) => a + pt.x, 0) / misses.length;
-  const my = misses.reduce((a, pt) => a + pt.y, 0) / misses.length;
+  const mx = p.missBias.x, my = 156 + p.missBias.y;
+  const hx = p.hitBias.x, hy = 156 + p.hitBias.y;
+  const ax = p.allBias.x, ay = 156 + p.allBias.y;
+  const fmt = (x, y) => `(${x >= 0 ? "+" : ""}${x.toFixed(1)}, ${y.toFixed(0)}cm)`;
+  s += `<circle cx="${X(ax)}" cy="${Y(ay)}" r="6.4" fill="none" stroke="#ffffff" stroke-width="1.6"/>`;
+  s += `<text x="${X(ax) + 9}" y="${Y(ay) + 10}" fill="#ffffff" font-size="8" font-weight="bold">総合重心 ${fmt(ax, ay)}</text>`;
+  s += `<circle cx="${X(hx)}" cy="${Y(hy)}" r="4.4" fill="${GREEN}" stroke="#0e0c1a" stroke-width="1.2"/>`;
+  s += `<text x="${X(hx) + 8}" y="${Y(hy) - 5}" fill="${GREEN}" font-size="8" font-weight="bold">ヒット重心 ${fmt(hx, hy)}</text>`;
   s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="4.4" fill="${YELLOW}" stroke="#0e0c1a" stroke-width="1.2"/>`;
-  s += `<text x="${X(mx) + 8}" y="${Y(my) + 3}" fill="${YELLOW}" font-size="8" font-weight="bold">ミス重心 (${mx >= 0 ? "+" : ""}${mx.toFixed(1)}, ${my.toFixed(0)}cm)</text>`;
+  s += `<text x="${X(mx) + 8}" y="${Y(my) + 3}" fill="${YELLOW}" font-size="8" font-weight="bold">ミス重心 ${fmt(mx, my)}</text>`;
   svg.innerHTML = s;
   const headN = pts.filter(pt => pt.type === "head").length;
   const dirX = mx > 5 ? "右" : mx < -5 ? "左" : "左右はほぼ中心";
   const dirY = my > 162 ? "頭より上" : my < 150 ? "頭より下" : "頭の高さ付近";
   $("impactRead").innerHTML =
     `<div class="diag-item"><span class="diag-tag info">重心</span><div>外し弾の重心は <b>${dirX}・${dirY}</b>（${mx >= 0 ? "+" : ""}${mx.toFixed(1)}cm, ${my.toFixed(0)}cm）。${my > 162 ? "頭の上を抜ける弾が多いので、クロスヘアを一段下げるか、ピーク時の置き位置を首元に合わせると改善します。" : "大きな偏りは小さめです。"}</div></div>
+     <div class="diag-item"><span class="diag-tag info">命中・総合</span><div>当たった弾の重心は <b>${hx >= 0 ? "+" : ""}${hx.toFixed(1)}cm, ${hy.toFixed(0)}cm</b>、全弾の総合重心は <b>${ax >= 0 ? "+" : ""}${ax.toFixed(1)}cm, ${ay.toFixed(0)}cm</b> です。ミス重心とヒット重心のズレが大きいほど、外すときの偏りがはっきり出ています。</div></div>
      <div class="diag-item"><span class="diag-tag good">分布</span><div>Head Hit は ${headN} 発が頭部内に集まっています。ミスの偏りと合わせて、角ごとのプリエイム位置を見直す材料になります。</div></div>
      <p class="note">※命中弾はダメージイベントの実測着弾位置。外し弾は射線に最も近い敵を基準にした推定位置です。</p>`;
 }
