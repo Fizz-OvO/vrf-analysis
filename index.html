@@ -23,9 +23,14 @@ a{color:var(--cyan)} .win{color:var(--green)} .lose{color:var(--red)}
 .legend{color:var(--muted);font-size:12px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
 .flex{display:flex;flex-wrap:wrap;gap:16px}.flex>*{flex:1;min-width:300px}
+@media(max-width:640px){
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+th,td{white-space:nowrap}
+.flex>*{min-width:0;flex-basis:100%}
+}
 </style></head><body><div class="wrap">
 <h1>FizzOvO リプレイ分析（.vrf）</h1>
-<p class="sub">最終更新: 2026-12-07 15:48 JST ／ 対象試合数: 29試合（全30件中、解析失敗1件を除く） ／ 対象: FizzOvO#Aim（subject照合）</p>
+<p class="sub">最終更新: 2026-12-07 16:27 JST ／ 対象試合数: 29試合（全30件中、解析失敗1件を除く） ／ 対象: FizzOvO#Aim（subject照合）</p>
 <h2>直近10試合（個別ダッシュボード）</h2><table><tr><th>マップ</th><th>エージェント</th><th>スコア</th><th>結果</th><th>K/D</th><th>停止率</th><th>HS率</th><th></th></tr>
 <tr><td>Lotus</td><td>Viper</td><td>12-14</td><td class="lose">L</td><td>25/21</td><td>74.3%</td><td>10.6%</td><td><a href="matches/vrf-dashboard-auto3.html">開く</a></td></tr>
 <tr><td>Corrode</td><td>Neon</td><td>13-5</td><td class="win">W</td><td>14/10</td><td>62.3%</td><td>24.7%</td><td><a href="matches/vrf-dashboard-auto2.html">開く</a></td></tr>
