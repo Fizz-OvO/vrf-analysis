@@ -56,6 +56,9 @@
   .res-kill{color:var(--green);font-weight:900} .res-death{color:var(--pink);font-weight:900}
   .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:8px}
   .legend .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .legend .toggle{cursor:pointer;user-select:none}
+  .legend .toggle:hover{color:var(--text)}
+  .legend .toggle.off{opacity:.35;text-decoration:line-through}
   .dist-cards{display:grid;gap:10px}
   .dist-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
   .dist-card .d-head{font-weight:900}
@@ -182,13 +185,13 @@
         <h2 class="sec">着弾分布（人体シルエット）</h2>
         <svg id="silhouette" viewBox="0 0 150 205" style="width:100%;height:auto;display:block" role="img" aria-label="着弾分布図"></svg>
         <div class="legend">
-          <span><span class="dot" style="background:#b7aef7"></span>Head Hit</span>
-          <span><span class="dot" style="background:#3ecf6e"></span>Body Hit</span>
-          <span><span class="dot" style="background:#67e8f9"></span>Leg Hit</span>
-          <span><span class="dot" style="background:#fb5e5e"></span>Miss</span>
-          <span><span class="dot" style="background:#facc15"></span>ミス重心</span>
-          <span><span class="dot" style="background:#3ecf6e"></span>ヒット重心</span>
-          <span><span class="dot" style="background:#ffffff"></span>総合重心</span>
+          <span class="toggle" data-layer="head"><span class="dot" style="background:#b7aef7"></span>Head Hit</span>
+          <span class="toggle" data-layer="body"><span class="dot" style="background:#3ecf6e"></span>Body Hit</span>
+          <span class="toggle" data-layer="leg"><span class="dot" style="background:#67e8f9"></span>Leg Hit</span>
+          <span class="toggle" data-layer="miss"><span class="dot" style="background:#fb5e5e"></span>Miss</span>
+          <span class="toggle" data-layer="missBias"><span class="dot" style="background:#facc15"></span>ミス重心</span>
+          <span class="toggle" data-layer="hitBias"><span class="dot" style="background:#3ecf6e"></span>ヒット重心</span>
+          <span class="toggle" data-layer="allBias"><span class="dot" style="background:#ffffff"></span>総合重心</span>
         </div>
       </div>
       <div class="card">
@@ -10316,8 +10319,12 @@ function renderTiming(p){
      <td>${e.speed.toFixed(1)} cm/s</td><td>${e.preaim == null ? "—" : e.preaim.toFixed(1) + "°"}</td>
      <td>${e.posture}</td><td style="text-align:left">${tagHtml(e.tag)} ${e.detail}</td></tr>`).join("");
 }
+const layerVis = { head: true, body: true, leg: true, miss: true, missBias: true, hitBias: true, allBias: true };
+let lastImpactPlayer = null;
 function renderImpacts(p){
-  const pts = genImpacts(p, 987 + current * 331);
+  lastImpactPlayer = p;
+  const allPts = genImpacts(p, 987 + current * 331);
+  const pts = allPts.filter(pt => layerVis[pt.type]);
   const svg = $("silhouette");
   const X = v => 75 + v, Y = v => 200 - v;
   let s = "";
@@ -10340,14 +10347,20 @@ function renderImpacts(p){
   const hx = p.hitBias.x, hy = 156 + p.hitBias.y;
   const ax = p.allBias.x, ay = 156 + p.allBias.y;
   const fmt = (x, y) => `(${x >= 0 ? "+" : ""}${x.toFixed(1)}, ${y.toFixed(0)}cm)`;
-  s += `<circle cx="${X(ax)}" cy="${Y(ay)}" r="6.4" fill="none" stroke="#ffffff" stroke-width="1.6"/>`;
-  s += `<text x="${X(ax) + 9}" y="${Y(ay) + 10}" fill="#ffffff" font-size="8" font-weight="bold">総合重心 ${fmt(ax, ay)}</text>`;
-  s += `<circle cx="${X(hx)}" cy="${Y(hy)}" r="4.4" fill="${GREEN}" stroke="#0e0c1a" stroke-width="1.2"/>`;
-  s += `<text x="${X(hx) + 8}" y="${Y(hy) - 5}" fill="${GREEN}" font-size="8" font-weight="bold">ヒット重心 ${fmt(hx, hy)}</text>`;
-  s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="4.4" fill="${YELLOW}" stroke="#0e0c1a" stroke-width="1.2"/>`;
-  s += `<text x="${X(mx) + 8}" y="${Y(my) + 3}" fill="${YELLOW}" font-size="8" font-weight="bold">ミス重心 ${fmt(mx, my)}</text>`;
+  if (layerVis.allBias){
+    s += `<circle cx="${X(ax)}" cy="${Y(ay)}" r="6.4" fill="none" stroke="#ffffff" stroke-width="1.6"/>`;
+    s += `<text x="${X(ax) + 9}" y="${Y(ay) + 10}" fill="#ffffff" font-size="8" font-weight="bold">総合重心 ${fmt(ax, ay)}</text>`;
+  }
+  if (layerVis.hitBias){
+    s += `<circle cx="${X(hx)}" cy="${Y(hy)}" r="4.4" fill="${GREEN}" stroke="#0e0c1a" stroke-width="1.2"/>`;
+    s += `<text x="${X(hx) + 8}" y="${Y(hy) - 5}" fill="${GREEN}" font-size="8" font-weight="bold">ヒット重心 ${fmt(hx, hy)}</text>`;
+  }
+  if (layerVis.missBias){
+    s += `<circle cx="${X(mx)}" cy="${Y(my)}" r="4.4" fill="${YELLOW}" stroke="#0e0c1a" stroke-width="1.2"/>`;
+    s += `<text x="${X(mx) + 8}" y="${Y(my) + 3}" fill="${YELLOW}" font-size="8" font-weight="bold">ミス重心 ${fmt(mx, my)}</text>`;
+  }
   svg.innerHTML = s;
-  const headN = pts.filter(pt => pt.type === "head").length;
+  const headN = allPts.filter(pt => pt.type === "head").length;
   const dirX = mx > 5 ? "右" : mx < -5 ? "左" : "左右はほぼ中心";
   const dirY = my > 162 ? "頭より上" : my < 150 ? "頭より下" : "頭の高さ付近";
   $("impactRead").innerHTML =
@@ -10356,6 +10369,14 @@ function renderImpacts(p){
      <div class="diag-item"><span class="diag-tag good">分布</span><div>Head Hit は ${headN} 発が頭部内に集まっています。ミスの偏りと合わせて、角ごとのプリエイム位置を見直す材料になります。</div></div>
      <p class="note">※命中弾はダメージイベントの実測着弾位置。外し弾は射線に最も近い敵を基準にした推定位置です。</p>`;
 }
+document.querySelectorAll(".legend .toggle").forEach(el => {
+  el.addEventListener("click", () => {
+    const k = el.dataset.layer;
+    layerVis[k] = !layerVis[k];
+    el.classList.toggle("off", !layerVis[k]);
+    if (lastImpactPlayer) renderImpacts(lastImpactPlayer);
+  });
+});
 function genRounds(p, seed){
   const rnd = mulberry32(seed);
   const total = p.matchScore.w + p.matchScore.l;
