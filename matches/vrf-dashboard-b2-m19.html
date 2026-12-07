@@ -133,6 +133,12 @@
         <div id="advBars"></div>
       </div>
     </div>
+    <div class="grid cols2" style="margin-top:14px">
+      <div class="card">
+        <h2 class="sec">人数不利局面の挽回率</h2>
+        <div id="disBars"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ストッピング & エイム -->
@@ -235,6 +241,11 @@ const PLAYERS = [
     80,
     85,
     100
+   ],
+   "dis": [
+    45,
+    20,
+    25
    ],
    "postPlant": 70,
    "retake": 0,
@@ -1264,6 +1275,11 @@ const PLAYERS = [
     80,
     85,
     100
+   ],
+   "dis": [
+    45,
+    20,
+    25
    ],
    "postPlant": 70,
    "retake": 0,
@@ -2304,6 +2320,11 @@ const PLAYERS = [
     85,
     100
    ],
+   "dis": [
+    45,
+    20,
+    25
+   ],
    "postPlant": 70,
    "retake": 0,
    "trade": 35,
@@ -3288,6 +3309,11 @@ const PLAYERS = [
     85,
     100
    ],
+   "dis": [
+    45,
+    20,
+    25
+   ],
    "postPlant": 70,
    "retake": 0,
    "trade": 28,
@@ -4171,6 +4197,11 @@ const PLAYERS = [
     80,
     85,
     100
+   ],
+   "dis": [
+    45,
+    20,
+    25
    ],
    "postPlant": 70,
    "retake": 0,
@@ -5106,6 +5137,11 @@ const PLAYERS = [
     80,
     75
    ],
+   "dis": [
+    20,
+    15,
+    0
+   ],
    "postPlant": 100,
    "retake": 30,
    "trade": 28,
@@ -5999,6 +6035,11 @@ const PLAYERS = [
     55,
     80,
     75
+   ],
+   "dis": [
+    20,
+    15,
+    0
    ],
    "postPlant": 100,
    "retake": 30,
@@ -7039,6 +7080,11 @@ const PLAYERS = [
     80,
     75
    ],
+   "dis": [
+    20,
+    15,
+    0
+   ],
    "postPlant": 100,
    "retake": 30,
    "trade": 7,
@@ -8052,6 +8098,11 @@ const PLAYERS = [
     55,
     80,
     75
+   ],
+   "dis": [
+    20,
+    15,
+    0
    ],
    "postPlant": 100,
    "retake": 30,
@@ -9191,6 +9242,11 @@ const PLAYERS = [
     55,
     80,
     75
+   ],
+   "dis": [
+    20,
+    15,
+    0
    ],
    "postPlant": 100,
    "retake": 30,
@@ -10891,6 +10947,10 @@ function renderMacro(p){
   const advLabels = ["5v4", "4v3", "3v2"];
   $("advBars").innerHTML = m.adv.map((v, i) => barRow(advLabels[i], v, v >= 70 ? GREEN : v >= 55 ? YELLOW : PINK, v + "%")).join("") +
     `<p class="note">人数有利を作っても取り切れていない局面は、勝因・敗因の最大の改善ポイントになります。</p>`;
+  const disLabels = ["4v5", "3v4", "2v3"];
+  const disVals = m.dis || [0, 0, 0];
+  $("disBars").innerHTML = disVals.map((v, i) => barRow(disLabels[i], v, v >= 35 ? GREEN : v >= 22 ? YELLOW : PINK, v + "%")).join("") +
+    `<p class="note">人数不利になってからラウンドを取り返せた割合です。高いほど劣勢を覆す力があります。</p>`;
 }
 function renderBurst(p){
   const labels = ["1発", "2-3発", "4-6発", "7発以上"];
