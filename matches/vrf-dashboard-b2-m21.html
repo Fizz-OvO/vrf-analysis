@@ -75,7 +75,7 @@
 <main class="app">
   <header class="top">
     <h1>VRF メカニクス診断<span class="sub">Valorant リプレイ解析</span></h1>
-    <span class="sample-badge">実データ表示中 — Corrode / パッチ13.10 / 13-9 勝利</span>
+    <span class="sample-badge">実データ表示中 — Summit / パッチ+13.10 / 13-10 勝利</span>
   </header>
 
   <div class="playerbar">
@@ -12095,7 +12095,33 @@ function genImpacts(p, seed){
   push(14, "head", 0, 158, 9, 8);
   push(24, "body", 0, 112, 15, 22);
   push(7, "leg", 0, 45, 13, 22);
-  push(30, "miss", p.missBias.x, 156 + p.missBias.y, 26, 24);
+  // ミスは人物シルエットの内側に描かない（内側に落ちたら再サンプリングし、
+  // 最終的には最も近い外側へ押し出す）。座標系は renderImpacts の人型に合わせる。
+  const M = 3; // シルエット境界からの余白
+  const insideBody = (x, y) => {
+    if (y >= 150){ const dx = x / (11.5 + M), dy = (y - 163) / (13 + M); return dx * dx + dy * dy < 1; }
+    if (y >= 143) return Math.abs(x) < 4.5 + M;
+    if (y >= 95){ const hw = 12 + (y - 95) * (7 / 48); return Math.abs(x) < hw + M; }
+    if (y >= 0) return Math.abs(x) < 11.5 + M;
+    return false;
+  };
+  const pushMiss = (n, cx, cy, sx, sy) => {
+    for (let i = 0; i < n; i++){
+      let x = 0, y = 0, ok = false;
+      for (let t = 0; t < 40 && !ok; t++){
+        x = cx + gauss() * sx; y = cy + gauss() * sy;
+        ok = !insideBody(x, y);
+      }
+      if (!ok){ // 押し出し: その高さでの体の半幅 + 余白の外へ
+        let hw = 14.5;
+        if (y >= 150) hw = 11.5 + M; else if (y >= 143) hw = 4.5 + M;
+        else if (y >= 95) hw = 12 + (y - 95) * (7 / 48) + M; else hw = 11.5 + M;
+        x = (x >= 0 ? 1 : -1) * (hw + 4);
+      }
+      pts.push({ type: "miss", x, y });
+    }
+  };
+  pushMiss(30, p.missBias.x, 156 + p.missBias.y, 26, 24);
   return pts;
 }
 
@@ -12316,7 +12342,7 @@ function renderImpacts(p){
     `<div class="diag-item"><span class="diag-tag info">重心</span><div>外し弾の重心は <b>${dirX}・${dirY}</b>（${mx >= 0 ? "+" : ""}${mx.toFixed(1)}cm, ${my.toFixed(0)}cm）。${my > 162 ? "頭の上を抜ける弾が多いので、クロスヘアを一段下げるか、ピーク時の置き位置を首元に合わせると改善します。" : "大きな偏りは小さめです。"}</div></div>
      <div class="diag-item"><span class="diag-tag info">命中・総合</span><div>当たった弾の重心は <b>${hx >= 0 ? "+" : ""}${hx.toFixed(1)}cm, ${hy.toFixed(0)}cm</b>、全弾の総合重心は <b>${ax >= 0 ? "+" : ""}${ax.toFixed(1)}cm, ${ay.toFixed(0)}cm</b> です。ミス重心とヒット重心のズレが大きいほど、外すときの偏りがはっきり出ています。</div></div>
      <div class="diag-item"><span class="diag-tag good">分布</span><div>Head Hit は ${headN} 発が頭部内に集まっています。ミスの偏りと合わせて、角ごとのプリエイム位置を見直す材料になります。</div></div>
-     <p class="note">※命中弾はダメージイベントの実測着弾位置。外し弾は射線に最も近い敵を基準にした推定位置です。</p>`;
+     <p class="note">※点は実測した分布（部位別の件数と重心）を再現したイメージです。1発ごとの実測位置ではなく、重心マーカーと表の数値が実測値です。ミス（×）は体の外側にのみ表示します。</p>`;
 }
 document.querySelectorAll(".legend .toggle").forEach(el => {
   el.addEventListener("click", () => {
